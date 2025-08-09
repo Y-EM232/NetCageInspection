@@ -1,0 +1,17 @@
+<launch>
+  <arg name="data_path_" default="$(find uuv_trajectory_control)/data"/>
+  <arg name="pidmethod" default="0"/>
+  <arg name="dt" default="0.05"/>
+
+  <node pkg="uuv_trajectory_control"
+          name="plot_pid"
+          type="plot_pid.py"
+          output="screen">
+    <!-- Remap necessary topics -->
+    <rosparam subst_value="true">
+      data_path: $(arg data_path_)
+      pidmethod: $(arg pidmethod)
+      dt: $(arg dt)
+    </rosparam>
+  </node>
+</launch>

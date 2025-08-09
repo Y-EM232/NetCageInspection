@@ -1,0 +1,41 @@
+Determining if the pthread_create exist failed with the following output:
+Change Dir: /home/ljp/catkin_ws/src/auv_navigator/build/CMakeFiles/CMakeTmp
+
+Run Build Command:"/usr/bin/ninja" "cmTC_17850"
+[1/2] Building C object CMakeFiles/cmTC_17850.dir/CheckSymbolExists.c.o
+[2/2] Linking C executable cmTC_17850
+FAILED: cmTC_17850 
+: && /usr/bin/gcc   -rdynamic CMakeFiles/cmTC_17850.dir/CheckSymbolExists.c.o  -o cmTC_17850   && :
+CMakeFiles/cmTC_17850.dir/CheckSymbolExists.c.o: In function `main':
+CheckSymbolExists.c:(.text+0x1b): undefined reference to `pthread_create'
+collect2: error: ld returned 1 exit status
+ninja: build stopped: subcommand failed.
+
+File /home/ljp/catkin_ws/src/auv_navigator/build/CMakeFiles/CMakeTmp/CheckSymbolExists.c:
+/* */
+#include <pthread.h>
+
+int main(int argc, char** argv)
+{
+  (void)argv;
+#ifndef pthread_create
+  return ((int*)(&pthread_create))[argc];
+#else
+  (void)argc;
+  return 0;
+#endif
+}
+
+Determining if the function pthread_create exists in the pthreads failed with the following output:
+Change Dir: /home/ljp/catkin_ws/src/auv_navigator/build/CMakeFiles/CMakeTmp
+
+Run Build Command:"/usr/bin/ninja" "cmTC_fabd9"
+[1/2] Building C object CMakeFiles/cmTC_fabd9.dir/CheckFunctionExists.c.o
+[2/2] Linking C executable cmTC_fabd9
+FAILED: cmTC_fabd9 
+: && /usr/bin/gcc -DCHECK_FUNCTION_EXISTS=pthread_create  -rdynamic CMakeFiles/cmTC_fabd9.dir/CheckFunctionExists.c.o  -o cmTC_fabd9  -lpthreads && :
+/usr/bin/ld: cannot find -lpthreads
+collect2: error: ld returned 1 exit status
+ninja: build stopped: subcommand failed.
+
+

@@ -1,0 +1,8 @@
+prefix=/home/ljp/catkin_ws/src/auv_navigator/build/devel
+
+Name: auv_navigator
+Description: Description of auv_navigator
+Version: 0.0.0
+Cflags: 
+Libs: -L${prefix}/lib 
+Requires: 

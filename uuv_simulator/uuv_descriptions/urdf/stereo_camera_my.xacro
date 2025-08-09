@@ -1,0 +1,127 @@
+<?xml version="1.0"?>
+<!-- 摄像头相关的 xacro 文件 -->
+<robot xmlns:xacro="http://wiki.ros.org/xacro"> 
+    <!-- 摄像头属性 -->
+    <xacro:property name="camera_length" value="0.25" /> <!-- 摄像头长度(x) -->
+    <xacro:property name="camera_width" value="0.4" /> <!-- 摄像头宽度(y) -->
+    <xacro:property name="camera_height" value="0.4" /> <!-- 摄像头高度(z) -->
+    <xacro:property name="camera_x" value="0.0" /> <!-- 摄像头安装的x坐标 -->
+    <xacro:property name="camera_y" value="-0.8" /> <!-- 摄像头安装的y坐标 -->
+    <xacro:property name="camera_z" value="0" />
+    <xacro:property name="camera_m" value="0.0001" /> <!-- 摄像头质量 -->
+
+
+    <!-- 摄像头关节以及link -->
+    <link name="stereo_camera">
+        <visual>
+            <geometry>
+                <!-- box size="${camera_length} ${camera_width} ${camera_height}" / -->
+                <mesh filename="package://realsense_ros_gazebo/meshes/realsense_d435.stl" />
+            </geometry>
+            <!-- origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" / -->
+            <origin xyz="0.0 0.0 0.0" rpy="${pi/2} 0 ${pi/2}" />
+            <material name="black" />
+        </visual>
+        <collision>
+            <geometry>
+                <box size="${camera_length} ${camera_width} ${camera_height}" />
+            </geometry>
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+        </collision>
+        <!-- <xacro:Box_inertial_matrix m="${camera_m}" l="${camera_length}" w="${camera_width}" h="${camera_height}" /> -->
+        
+    </link>
+
+    <joint name="camera2base_link" type="fixed">
+        <parent link="rexrov/base_link" />
+        <child link="stereo_camera" />
+        <origin xyz="${camera_x} ${camera_y} ${camera_z}" rpy="0.0 0.0 ${-pi/2}"/>
+    </joint>
+    
+    <!-- camera left joints and links -->
+    <joint name="left_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="stereo_camera" />
+      <child link="stereo_left_frame" />
+    </joint>
+    <link name="stereo_left_frame"/>
+
+    <joint name="left_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+      <parent link="stereo_left_frame" />
+      <child link="stereo_left_optical_frame" />
+    </joint>
+    <link name="stereo_left_optical_frame"/>
+    
+    <!-- camera right joints and links -->
+    <joint name="right_joint" type="fixed">
+      <origin xyz="0 -0.07 0" rpy="0 0 0" />
+      <parent link="stereo_camera" />
+      <child link="stereo_right_frame" />
+    </joint>
+    <link name="stereo_right_frame"/>
+
+    <joint name="right_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}" />
+      <parent link="stereo_right_frame" />
+      <child link="stereo_right_optical_frame" />
+    </joint>
+    <link name="stereo_right_optical_frame"/>
+    
+    <!-- stereo camera --> 
+    <gazebo reference="stereo_camera">
+      <sensor type="multicamera" name="stereocamera">
+        <!-- material>Gazebo/Blue</material -->
+        <always_on>true</always_on>
+        <update_rate>30</update_rate>
+        <visualize>1</visualize>
+        
+        <camera name="left">
+          <pose>0 0 0 0 0 0</pose>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>360</height>
+            <!-- format>L_UINT8</format -->
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>100</far>
+          </clip>
+        </camera>
+        
+        <camera name="right">
+          <pose>0 -0.07 0 0 0 0</pose>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>360</height>
+            <!-- format>L_UINT8</format -->
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>100</far>
+          </clip>
+        </camera>
+        
+                
+        <plugin name="stereo_camera_controller" filename="libgazebo_ros_multicamera.so">
+          <cameraName>stereocamera</cameraName>
+          <alwaysOn>true</alwaysOn>
+          <updateRate>30</updateRate>
+          <cameraName>stereocamera</cameraName>
+          <imageTopicName>image_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>camera_link_optical</frameName>
+          <baseline>0.07</baseline>
+          <distortion_k1>0.0</distortion_k1>
+          <distortion_k2>0.0</distortion_k2>
+          <distortion_k3>0.0</distortion_k3>
+          <distortion_t1>0.0</distortion_t1>
+          <distortion_t2>0.0</distortion_t2>
+        </plugin>
+      </sensor>
+    </gazebo>
+</robot>
